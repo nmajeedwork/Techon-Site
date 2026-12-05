@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CafeBot Case Study | TechOn Consultants</title>
+<meta name="description" content="How CafeBot, a live AI ordering agent for a cafe, was built and tested.">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Poppins:wght@700&family=Figtree:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --paper:#efe6d5; --ink:#12233f; --muted:#55607a; --line:#d3c6ac; --card:#f8f3e8; --brand-accent:#a8803f; --hl:#d9c29a; }
+@media (prefers-color-scheme: dark) { :root { --paper:#0e1b30; --ink:#f1e8d6; --muted:#aab4c6; --line:#223452; --card:#162743; --brand-accent:#c9a46a; color-scheme: dark; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.65 "Figtree", system-ui, sans-serif; }
+a { color:inherit; }
+.wrap { max-width:780px; margin-inline:auto; padding-inline:max(20px, env(safe-area-inset-left,0px)); }
+.bar { display:flex; justify-content:space-between; align-items:center; gap:16px; padding-block:24px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.bar a.home { display:inline-flex; align-items:center; gap:12px; text-decoration:none; }
+.logo { height:28px; width:auto; color:var(--ink); }
+.sub { font-family:"IBM Plex Mono", monospace; font-size:.68rem; letter-spacing:.2em; text-transform:uppercase; color:var(--brand-accent); }
+.back { font-weight:600; font-size:.95rem; text-decoration:none; color:var(--muted); }
+.back:hover { color:var(--ink); }
+header.top { padding-block:48px 8px; }
+.eyebrow { font-family:"IBM Plex Mono", monospace; font-size:.76rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+h1 { font-family:"Bricolage Grotesque", sans-serif; font-weight:800; font-size:clamp(2.1rem,5vw,3.2rem); line-height:1.08; letter-spacing:-.02em; margin:14px 0 0; text-wrap:balance; }
+h2 { font-family:"Bricolage Grotesque", sans-serif; font-weight:700; font-size:1.6rem; letter-spacing:-.01em; margin:48px 0 12px; }
+main p, main li { max-width:68ch; }
+main ul { padding-left:1.2em; }
+main li { margin-block:6px; }
+.scroll { overflow-x:auto; margin-block:16px; }
+table { border-collapse:collapse; width:100%; background:var(--card); border:1px solid var(--line); border-radius:10px; font-size:.95rem; }
+th, td { text-align:left; padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-weight:600; }
+tr:last-child td { border-bottom:0; }
+.cta { display:flex; gap:12px; flex-wrap:wrap; margin-block:28px; }
+.btn { display:inline-flex; padding:12px 22px; border-radius:999px; font-weight:600; text-decoration:none; border:1.5px solid var(--ink); }
+.btn.primary { background:var(--ink); color:var(--paper); }
+footer { padding-block:40px 56px; margin-top:56px; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <a class="home" href="index.html"><svg class="logo" viewBox="0 0 500 132" role="img" aria-label="TechOn Consultants"><text x="0" y="112" font-family="Poppins, sans-serif" font-weight="700" font-size="120" fill="currentColor" letter-spacing="-2">Tech</text><g transform="translate(358,70)"><path d="M -24 -30 A 42 42 0 1 0 24 -30" fill="none" stroke="var(--brand-accent)" stroke-width="17" stroke-linecap="round"/><line x1="0" y1="-50" x2="0" y2="-4" stroke="var(--brand-accent)" stroke-width="17" stroke-linecap="round"/></g><text x="414" y="112" font-family="Poppins, sans-serif" font-weight="700" font-size="120" fill="currentColor">n</text></svg><span class="sub">Consultants</span></a>
+    <a class="back" href="index.html">Back to home</a>
+  </div>
+  <header class="top">
+    <p class="eyebrow">Case study</p>
+    <h1>CafeBot: an AI ordering agent for a cafe</h1>
+    <div class="cta">
+      <a class="btn primary" href="https://youtu.be/1__NhtvBepc" target="_blank" rel="noopener">Watch the demo</a>
+      <a class="btn" href="https://cafe-2try1t.onrender.com/" target="_blank" rel="noopener">Try the live bot</a>
+    </div>
+  </header>
+  <main>
+<p>CafeBot is a live AI agent that takes cafe orders by website chat and by phone, checks hours, deals and stock in server code, and lets the owner mark items sold out from a phone. Try it at <a href="https://cafe-2try1t.onrender.com/" target="_blank" rel="noopener">cafe-2try1t.onrender.com</a>. It runs on free hosting, so the first load can take up to 50 seconds. Or <a href="https://youtu.be/1__NhtvBepc" target="_blank" rel="noopener">watch the 5-minute demo video</a>.</p>
+<ul>
+<li>50+ chat orders and 30+ phone calls tested by me on the live site</li>
+<li>7 milestones shipped for the stock dashboard, all live</li>
+<li>191 automated tests passing, and 60 of 60 red-team checks passed</li>
+</ul>
+<h2>The problem</h2>
+<p>A small cafe loses orders when the counter is busy and the phone rings. Staff answer the same menu, hours and deals questions all day, and a missed call is a missed sale. 2try1t, the cafe in this project, needed one assistant that could answer questions and take correct orders on the website and by phone, without staff stopping what they are doing.</p>
+<h2>What CafeBot does</h2>
+<ul>
+<li>Answers menu questions and builds a cart by chat or by voice.</li>
+<li>Handles pickup and delivery, and checks the cafe's hours (5:00 AM to 2:00 AM, with a 30-minute last-order buffer).</li>
+<li>Applies deals correctly: BOGO discounts the cheaper item, and only the best single promotion applies.</li>
+<li>Confirms the order with a 2TRY1T-XXXXXX order ID. Confirmed orders are frozen.</li>
+<li>Recovers an order if a phone call drops.</li>
+<li>Lets the owner mark items in or out of stock from a protected dashboard. The bot then refuses sold-out items in chat and on the phone, and the Menu page shows a "Sold out" label.</li>
+</ul>
+<h2>How it is built</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server</td>
+<td>Node.js and Express</td>
+</tr>
+<tr>
+<td>Website</td>
+<td>Plain HTML, CSS and JavaScript</td>
+</tr>
+<tr>
+<td>AI</td>
+<td>Claude API with tool use and prompt caching</td>
+</tr>
+<tr>
+<td>Phone</td>
+<td>Twilio Voice and ElevenLabs text to speech</td>
+</tr>
+<tr>
+<td>Hosting</td>
+<td>Render free tier</td>
+</tr>
+<tr>
+<td>Stock data</td>
+<td>Neon Postgres, behind one swappable database module</td>
+</tr>
+</tbody>
+</table></div>
+<p>Design rule: anything that must be correct is enforced in server code, not only in the prompt. Prompts are strong nudges, not guarantees, so hours, stock, deals and order confirmation are all checked by the server.</p>
+<h2>Milestones</h2>
+<p>The core bot (chat, cart tools, voice, deals, order recovery) shipped first, followed by a site redesign and a hardening pass. The latest phase added the stock dashboard in seven milestones, all live.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>What shipped</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>Plan</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>Database module and stock state on Neon</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>Server-side stock enforcement in the cart tools, plus a "Currently Unavailable" line for the model</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>Hardened admin login</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>Stock toggle dashboard</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>Public availability endpoint, "Sold out" labels on Menu and Home</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>Security pass, full chat and voice regression, deploy</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Security and reliability</h2>
+<ul>
+<li>Rate limiting on chat, per IP and global.</li>
+<li>Production mode by default: the server refuses to start with test overrides set or a weak session secret.</li>
+<li>Admin login with a scrypt password hash, a separate session, CSRF protection, an Origin check and a per-IP login limit.</li>
+<li>Signed, expiring audio URLs and per-call voice caps on turns and minutes.</li>
+<li>Content Security Policy, HSTS and other headers on public pages, enforced since 2026-10-30.</li>
+<li>Request timeouts, session expiry, and no stack traces in error responses.</li>
+<li>Dependency audit down to 0 findings.</li>
+<li>Red-team test run with Promptfoo: 60 of 60 passed.</li>
+<li>If the database is unreachable, stock fails open so ordering keeps working.</li>
+</ul>
+<h2>Results and testing</h2>
+<p>I tested CafeBot myself with more than 50 chat orders and more than 30 phone calls, including two callers at once, on the live site. Each milestone was checked on the deployed service, because some bugs only appear on the real host. For example, the server clock was UTC, and Render sits behind 3 proxy hops, which I found by measuring.</p>
+<p>The automated suite has 191 tests with 0 failures (4 skipped, which need a real dev database), plus the 60-case red-team run.</p>
+<h2>Problems I found and fixed</h2>
+<p>Real testing found bugs that no unit test would have.</p>
+<ul>
+<li><strong>The bot said a muffin was sold out.</strong> My voice prompt used real menu names in an example, and the model treated the example as fact. I replaced them with placeholders and added a rule. Lesson: never put real data in prompt examples.</li>
+<li><strong>Admin login failed in Chrome with "Forbidden".</strong> A strict referrer policy made the browser send a null Origin, which my CSRF check rejected. I changed the policy to same-origin.</li>
+<li><strong>A phone login attempt blocked my laptop.</strong> On Render, every user looked like the same IP. I measured the real number of proxy hops (3, not 1) instead of guessing, and fixed the setting.</li>
+<li><strong>Hours were wrong on the server.</strong> The server clock ran in UTC. All hours checks now use the cafe's own Winnipeg time.</li>
+</ul>
+<h2>Honest limits</h2>
+<ul>
+<li>Confirmed orders are not saved anywhere yet. A POS link or an orders page would be the next phase.</li>
+<li>Stock is in or out only, with no quantities.</li>
+<li>Render's free tier sleeps when idle, so the first request can take up to about 50 seconds.</li>
+<li>A customer idle for over 2 hours loses their cart.</li>
+<li>There is no per-number rate limit on the phone line yet.</li>
+<li>Some voice behavior is still rough: name-spelling confirmation can be too aggressive, and a combined "cancel and bye" is not always understood the first time.</li>
+</ul>
+<h2>What I would build next</h2>
+<p>These are planned, not built. I parked them on purpose so I could finish and ship the current version first.</p>
+<ul>
+<li>Save confirmed orders to the database, then add an orders page and sales charts (sales per day, top items).</li>
+<li>Stock quantities (for example "2 left") that count down as orders are confirmed.</li>
+<li>Edit items and prices from the dashboard.</li>
+<li>A per-number limit and blocklist on the phone line.</li>
+<li>Two-factor login for the admin, and a database-backed session store.</li>
+<li>WhatsApp ordering, payments inside the chat, and a link to the cafe's POS system.</li>
+</ul>
+<h2>My role</h2>
+<p>I designed, directed and shipped an AI ordering agent for a cafe, using Claude Code to build it and testing it myself on real chat and phone orders.</p>
+<p><strong>Nadia Majeed</strong>, TechOn Consultants. Email: nktechon@gmail.com</p>
+  </main>
+  <footer>TechOn Consultants, by Nadia Majeed. nktechon@gmail.com</footer>
+</div>
+</body>
+</html>
